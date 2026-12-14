@@ -1,0 +1,263 @@
+{
+  "info": {
+    "_postman_id": "71191058-18e0-4fe5-bf93-aa32256f1744",
+    "name": "Conduit API — E2E Articles & Comments Flow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "End-to-end API test collection for the Conduit application (https://conduit.mate.academy/api/). Covers user registration, authentication, article creation, commenting, and cleanup (deleting comment and article) with dynamic variables and automated Chai assertions. Designed for sequential execution via Postman Collection Runner or Newman."
+  },
+  "item": [
+    {
+      "name": "Registration",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jsonData = pm.response.json();\n\npm.test('Status code is 200', function () {\n  pm.response.to.have.status(200);\n});\n\npm.test('Response contains user properties', function () {\n  pm.expect(jsonData.user).to.have.all.keys('username', 'email', 'token', 'bio', 'image');\n});\n\npm.collectionVariables.set('emailConduit', jsonData.user.email);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user\": {\n    \"username\": \"{{$randomUserName}}\",\n    \"email\": \"{{$randomEmail}}\",\n    \"password\": \"{{passwordConduit}}\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}users",
+          "host": [
+            "{{BASE_URL}}users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jsonData = pm.response.json();\n\npm.test('Status code is 200', function () {\n  pm.response.to.have.status(200);\n});\n\npm.test('Response contains user properties', function () {\n  pm.expect(jsonData.user).to.have.all.keys('username', 'email', 'token', 'bio', 'image');\n});\n\npm.collectionVariables.set('tokenConduit', jsonData.user.token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"user\": {\n    \"email\": \"{{emailConduit}}\",\n    \"password\": \"{{passwordConduit}}\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}users/login",
+          "host": [
+            "{{BASE_URL}}users"
+          ],
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create an article",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {\n  pm.response.to.have.status(200);\n});\n\nif (pm.response.code === 200) {\n  const jsonData = pm.response.json();\n\n  pm.test('Response contains article properties', function () {\n    pm.expect(jsonData.article).to.have.all.keys(\n      'slug',\n      'title',\n      'description',\n      'body',\n      'createdAt',\n      'updatedAt',\n      'tagList',\n      'favorited',\n      'favoritesCount',\n      'author'\n    );\n  });\n\n  pm.collectionVariables.set('slugConduit', jsonData.article.slug);\n}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenConduit}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"article\": {\n    \"title\": \"Automated QA Article {{$randomInt}}\",\n    \"description\": \"End-to-end API testing workflow for Conduit\",\n    \"body\": \"Testing article creation, commenting, and deletion via Postman Collection Runner.\",\n    \"tagList\": [\n      \"qa\",\n      \"api-testing\",\n      \"postman\"\n    ]\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}articles",
+          "host": [
+            "{{BASE_URL}}articles"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Post a comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jsonData = pm.response.json();\n\npm.test('Status code is 200', function () {\n  pm.response.to.have.status(200);\n});\n\npm.test('Response contains comment properties', function () {\n  pm.expect(jsonData.comment).to.have.all.keys(\n    'id',\n    'body',\n    'createdAt',\n    'updatedAt',\n    'author'\n  );\n});\n\npm.collectionVariables.set('commentId', jsonData.comment.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenConduit}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"comment\": {\n    \"body\": \"Automated test comment created during E2E API run.\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{BASE_URL}}articles/{{slugConduit}}/comments",
+          "host": [
+            "{{BASE_URL}}articles"
+          ],
+          "path": [
+            "{{slugConduit}}",
+            "comments"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete a comment",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 204', function () {\n  pm.response.to.have.status(204);\n});\n"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenConduit}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}articles/{{slugConduit}}/comments/{{commentId}}",
+          "host": [
+            "{{BASE_URL}}articles"
+          ],
+          "path": [
+            "{{slugConduit}}",
+            "comments",
+            "{{commentId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete an article",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 204', function () {\n  pm.response.to.have.status(204);\n});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Token {{tokenConduit}}"
+          }
+        ],
+        "url": {
+          "raw": "{{BASE_URL}}articles/{{slugConduit}}",
+          "host": [
+            "{{BASE_URL}}articles"
+          ],
+          "path": [
+            "{{slugConduit}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "https://conduit.mate.academy/api/",
+      "type": "string"
+    },
+    {
+      "key": "passwordConduit",
+      "value": "Qwerty123!",
+      "type": "string"
+    },
+    {
+      "key": "emailConduit",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "tokenConduit",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "slugConduit",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "commentId",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}
